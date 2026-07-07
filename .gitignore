@@ -1,0 +1,7 @@
+node_modules/
+.next/
+out/
+*.log
+lc_all.json
+gen_data.py
+next-env.d.ts

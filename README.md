@@ -60,21 +60,21 @@ DSA preparation typically fails on two fronts: not knowing what to solve next, a
 The interface is intentionally minimal and monochrome — a sticky header with a live progress bar, a hero section, a tab switcher, and a responsive grid of problem cards.
 
 ```
-┌──────────────────────────────────────────────────────────┐
+┌────────────────────────────────────────────────────────────┐
 │  Soul-Abhi   DSA PATH       12 / 293 solved · 4%   [Dark]  │
-│  ▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░            │
-├──────────────────────────────────────────────────────────┤
+│  ▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      │
+├────────────────────────────────────────────────────────────┤
 │  30-Day DSA Roadmap                                        │
 │  [ Roadmap · 30 Days ]  [ By Topic ]                       │
 │                                                            │
 │  WEEK 1 — ARRAYS & HASHING                                 │
 │  Day 1   3/5  ▓▓▓▓░░                                       │
-│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐          │
-│  │ #217  Easy  │ │ #242  Easy  │ │ #1    Easy  │  ...     │
-│  │ Contains …  │ │ Valid Anag… │ │ Two Sum     │          │
-│  │ Open   Mark │ │ Open   Mark │ │ Open   Mark │          │
-│  └─────────────┘ └─────────────┘ └─────────────┘          │
-└──────────────────────────────────────────────────────────┘
+│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐           │
+│  │ #217  Easy  │ │ #242  Easy  │ │ #1    Easy  │  ...      │
+│  │ Contains …  │ │ Valid Anag… │ │ Two Sum     │           │
+│  │ Open   Mark │ │ Open   Mark │ │ Open   Mark │           │
+│  └─────────────┘ └─────────────┘ └─────────────┘           │
+└────────────────────────────────────────────────────────────┘
 ```
 
 Solved cards switch to a solid fill with a struck-through title, providing immediate visual confirmation of progress.

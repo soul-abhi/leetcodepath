@@ -179,6 +179,53 @@ python3 gen_data.py
 - **Reset** in the header clears the solved history (with confirmation).
 - No network calls, no analytics, no accounts — only the user and the problems.
 
+## Accounts & Sync (optional backend)
+
+Progress is still localStorage-first, but the app can sync to a per-user account
+backed by **Neon Postgres**. When signed in, every "Mark" is written to your
+account; when signed out, it falls back to the browser.
+
+### Setup
+
+1. Install deps: `npm install`
+2. Create `.env.local` (git-ignored) with:
+   ```
+   DATABASE_URL=postgresql://USER:PASS@HOST/neondb?sslmode=require
+   JWT_SECRET=<openssl rand -base64 48>
+   ```
+   A ready-to-edit template is in `.env.example`.
+3. Provision the schema (or apply `db/schema.sql` manually):
+   ```sql
+   -- users(id uuid pk, email unique, password_hash, timestamps)
+   -- user_progress(user_id fk, question_id int, solved, attempts, last_solved_at)
+   ```
+
+### How it works
+
+- **Auth:** email + password. Passwords are hashed with bcrypt (cost 12); the
+  session is a JWT in an `httpOnly`, `SameSite=Lax`, secure cookie.
+- **CSRF:** mutations (`/api/progress`) require an `X-CSRF-Token` header that
+  matches a claim embedded in the session JWT — never a readable cookie.
+- **Schema (`db/schema.sql`):** `users` + `user_progress` keyed on each
+  problem's stable `id`, recording solved / attempts / last-solved per user.
+  Day- and topic-level completion are derived by aggregating against the static
+  `roadmap` / `topics` data.
+- **Security:** all SQL is parameterized, inputs validated with `zod`, auth
+  routes are rate-limited, and `next.config.mjs` sets CSP / `X-Frame-Options` /
+  `X-Content-Type-Options` / `Referrer-Policy`.
+
+### API
+
+| Method | Route | Auth | Purpose |
+|--------|-------|------|---------|
+| POST | `/api/auth/signup` | – | create account, set session |
+| POST | `/api/auth/login` | – | authenticate, set session |
+| POST | `/api/auth/logout` | – | clear session |
+| GET | `/api/auth/me` | cookie | current user + CSRF token |
+| GET | `/api/progress` | cookie | your solved map |
+| POST | `/api/progress` | cookie + CSRF | mark one problem |
+| POST | `/api/progress/bulk` | cookie + CSRF | sync many at once |
+
 ## Contributing
 
 This is a personal tracker, but improvements are welcome:

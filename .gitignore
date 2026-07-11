@@ -5,3 +5,9 @@ out/
 lc_all.json
 gen_data.py
 next-env.d.ts
+
+# Secrets / environment
+.env
+.env.local
+.env*.local
+

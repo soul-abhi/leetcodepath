@@ -8,29 +8,59 @@ import {
   TOTAL_TOPICS,
   type Question,
 } from "@/data/questions";
+import { useAuth } from "./AuthProvider";
 
 const STORAGE_KEY = "soul-abhi:solved:v1";
 const THEME_KEY = "soul-abhi:theme:v1";
 
 type SolvedMap = Record<number, true>;
 
-/* ---------- localStorage-backed progress ---------- */
-function useSolved() {
+function allQuestionIds(): number[] {
+  const ids: number[] = [];
+  for (const w of roadmap) for (const d of w.days) for (const q of d.questions) ids.push(q.id);
+  for (const t of topics) for (const q of t.questions) ids.push(q.id);
+  return Array.from(new Set(ids));
+}
+
+/* ---------- localStorage-backed progress (fallback when logged out) ---------- */
+function useSolved(auth: ReturnType<typeof useAuth>) {
   const [solved, setSolved] = useState<SolvedMap>({});
   const [ready, setReady] = useState(false);
+  const authed = !!auth.user;
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setSolved(JSON.parse(raw));
-    } catch {
-      /* ignore corrupt storage */
+    if (!auth.ready) return;
+    let active = true;
+    if (authed) {
+      fetch("/api/progress")
+        .then((r) => (r.ok ? r.json() : { solved: {} }))
+        .then((d) => {
+          if (active) {
+            setSolved((d.solved as SolvedMap) || {});
+            setReady(true);
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setSolved({});
+            setReady(true);
+          }
+        });
+    } else {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) setSolved(JSON.parse(raw));
+      } catch {
+        /* ignore corrupt storage */
+      }
+      setReady(true);
     }
-    setReady(true);
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [auth.ready, authed]);
 
-  const persist = useCallback((next: SolvedMap) => {
-    setSolved(next);
+  const persistLocal = useCallback((next: SolvedMap) => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
@@ -38,29 +68,78 @@ function useSolved() {
     }
   }, []);
 
-  const toggle = useCallback(
-    (id: number) => {
-      persist(
-        (() => {
-          const next = { ...solved };
-          if (next[id]) delete next[id];
-          else next[id] = true;
-          return next;
-        })()
-      );
+  const writeRemote = useCallback(
+    async (id: number, solvedState: boolean) => {
+      await fetch("/api/progress", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-csrf-token": auth.csrf || "",
+        },
+        body: JSON.stringify({ questionId: id, solved: solvedState }),
+      });
     },
-    [solved, persist]
+    [auth.csrf]
+  );
+
+  const toggle = useCallback(
+    async (id: number) => {
+      const willSolve = !solved[id];
+      const next = { ...solved };
+      if (willSolve) next[id] = true;
+      else delete next[id];
+      setSolved(next);
+      if (authed) {
+        try {
+          await writeRemote(id, willSolve);
+        } catch {
+          /* keep optimistic local state */
+        }
+      } else {
+        persistLocal(next);
+      }
+    },
+    [solved, authed, writeRemote, persistLocal]
   );
 
   const markSolved = useCallback(
-    (id: number) => {
+    async (id: number) => {
       if (solved[id]) return;
-      persist({ ...solved, [id]: true });
+      const next = { ...solved, [id]: true as const };
+      setSolved(next);
+      if (authed) {
+        try {
+          await writeRemote(id, true);
+        } catch {
+          /* keep optimistic local state */
+        }
+      } else {
+        persistLocal(next);
+      }
     },
-    [solved, persist]
+    [solved, authed, writeRemote, persistLocal]
   );
 
-  const reset = useCallback(() => persist({}), [persist]);
+  const reset = useCallback(async () => {
+    setSolved({});
+    if (authed) {
+      const updates = allQuestionIds().map((id) => ({ questionId: id, solved: false }));
+      try {
+        await fetch("/api/progress/bulk", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-csrf-token": auth.csrf || "",
+          },
+          body: JSON.stringify({ updates }),
+        });
+      } catch {
+        /* ignore */
+      }
+    } else {
+      persistLocal({});
+    }
+  }, [authed, auth.csrf, persistLocal]);
 
   return { solved, ready, toggle, markSolved, reset };
 }
@@ -124,7 +203,7 @@ function Card({
           aria-pressed={done}
           title={done ? "Mark as unsolved" : "Mark as solved"}
         >
-          {done ? "✓ Solved" : "Mark"}
+          {done ? "Solved" : "Mark"}
         </button>
       </div>
     </div>
@@ -183,7 +262,8 @@ function Section({
 
 /* ---------- Page ---------- */
 export default function Home() {
-  const { solved, ready, toggle, markSolved, reset } = useSolved();
+  const auth = useAuth();
+  const { solved, ready, toggle, markSolved, reset } = useSolved(auth);
   const { theme, toggle: toggleTheme } = useTheme();
   const [view, setView] = useState<"roadmap" | "topics">("roadmap");
 
@@ -193,6 +273,10 @@ export default function Home() {
 
   const handleReset = () => {
     if (confirm("Reset all progress? This clears your solved history.")) reset();
+  };
+
+  const handleLogout = () => {
+    void auth.logout();
   };
 
   return (
@@ -207,6 +291,18 @@ export default function Home() {
             <span className="overall">
               <b>{solvedCount}</b> / {totalAll} solved · {overallPct}%
             </span>
+            {auth.user ? (
+              <>
+                <span className="overall">{auth.user.email}</span>
+                <button className="btn" onClick={handleLogout}>
+                  Log out
+                </button>
+              </>
+            ) : (
+              <a className="btn" href="/login">
+                Log in
+              </a>
+            )}
             <button className="btn" onClick={toggleTheme}>
               {theme === "light" ? "Dark" : "Light"}
             </button>
@@ -225,8 +321,9 @@ export default function Home() {
           <h2>30-Day DSA Roadmap</h2>
           <p>
             150 curated LeetCode problems across 30 days, plus a topic-wise
-            continuation set. Solve day by day, tap <b>Mark</b> when you're done —
-            your progress is saved right here in this browser.
+            continuation set. Solve day by day, tap <b>Mark</b> when you&apos;re
+            done — your progress follows your account when you&apos;re signed in,
+            or stays in this browser otherwise.
           </p>
         </div>
 
@@ -245,7 +342,7 @@ export default function Home() {
           </button>
         </div>
 
-        {/* Guard rendering counts until storage is read to avoid flash */}
+        {/* Guard rendering counts until storage/session is read to avoid flash */}
         <div style={{ opacity: ready ? 1 : 0.4, transition: "opacity 0.2s" }}>
           {view === "roadmap" &&
             roadmap.map((week) => (
@@ -280,7 +377,9 @@ export default function Home() {
 
         <footer className="footer">
           <span>Soul-Abhi · built for the grind.</span>
-          <span>Progress stored locally · no account, no backend.</span>
+          <span>
+            {auth.user ? "Synced to your account." : "Stored locally · no account."}
+          </span>
         </footer>
       </main>
     </>

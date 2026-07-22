@@ -300,7 +300,7 @@ export default function Home() {
               </>
             ) : (
               <a className="btn" href="/login">
-                Log in
+                
               </a>
             )}
             <button className="btn" onClick={toggleTheme}>

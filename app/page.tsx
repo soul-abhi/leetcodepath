@@ -248,8 +248,10 @@ function Section({
         </div>
       </div>
       <div className="section-theory">
-        {/* Theory content goes here */}
-        <p>Learn key DP concepts before attempting the problems.</p>
+        <h4>Before Doing question read this !!</h4>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+        <p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
       </div>
       <div className="grid">
         {questions.map((q) => (

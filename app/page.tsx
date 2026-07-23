@@ -4,10 +4,8 @@ import { useEffect, useMemo, useState, useCallback } from "react";
 import {
   roadmap,
   topics,
-  dplearn,
   TOTAL_ROADMAP,
   TOTAL_TOPICS,
-  TOTAL_DP_LEARN,
   type Question,
 } from "@/data/questions";
 import { useAuth } from "./AuthProvider";
@@ -247,12 +245,6 @@ function Section({
           </div>
         </div>
       </div>
-      <div className="section-theory">
-        <h4>Before Doing question read this !!</h4>
-        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-        <p>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-        <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
-      </div>
       <div className="grid">
         {questions.map((q) => (
           <Card
@@ -273,9 +265,9 @@ export default function Home() {
   const auth = useAuth();
   const { solved, ready, toggle, markSolved, reset } = useSolved(auth);
   const { theme, toggle: toggleTheme } = useTheme();
-  const [view, setView] = useState<"roadmap" | "topics" | "dplearn">("roadmap");
+  const [view, setView] = useState<"roadmap" | "topics">("roadmap");
 
-  const totalAll = TOTAL_ROADMAP + TOTAL_TOPICS + TOTAL_DP_LEARN;
+  const totalAll = TOTAL_ROADMAP + TOTAL_TOPICS;
   const solvedCount = useMemo(() => Object.keys(solved).length, [solved]);
   const overallPct = Math.round((solvedCount / totalAll) * 100);
 
@@ -307,8 +299,8 @@ export default function Home() {
                 </button>
               </>
             ) : (
-              <a className="btn" href="/login">
-                
+              <a href="/login">
+                Log in
               </a>
             )}
             <button className="btn" onClick={toggleTheme}>
@@ -348,12 +340,6 @@ export default function Home() {
           >
             By Topic
           </button>
-          <button
-            className={`tab${view === "dplearn" ? " active" : ""}`}
-            onClick={() => setView("dplearn")}
-          >
-            DP Learn
-          </button>
         </div>
 
         {/* Guard rendering counts until storage/session is read to avoid flash */}
@@ -378,18 +364,6 @@ export default function Home() {
 
           {view === "topics" &&
             topics.map((t) => (
-              <Section
-                key={t.topic}
-                title={t.topic}
-                questions={t.questions}
-                solved={solved}
-                onToggle={toggle}
-                onOpen={markSolved}
-              />
-            ))}
-
-          {view === "dplearn" &&
-            dplearn.map((t) => (
               <Section
                 key={t.topic}
                 title={t.topic}

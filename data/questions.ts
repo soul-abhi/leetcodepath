@@ -2004,5 +2004,188 @@ export const topics: Topic[] = [
   }
 ];
 
+export const dplearn: Topic[] = [
+  {
+    "topic": "DP Learn",
+    "questions": [
+      {
+        "id": 70,
+        "title": "Climbing Stairs",
+        "url": "https://leetcode.com/problems/climbing-stairs/",
+        "difficulty": "Easy"
+      },
+      {
+        "id": 198,
+        "title": "House Robber",
+        "url": "https://leetcode.com/problems/house-robber/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 322,
+        "title": "Coin Change",
+        "url": "https://leetcode.com/problems/coin-change/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 300,
+        "title": "Longest Increasing Subsequence",
+        "url": "https://leetcode.com/problems/longest-increasing-subsequence/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 1143,
+        "title": "Longest Common Subsequence",
+        "url": "https://leetcode.com/problems/longest-common-subsequence/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 72,
+        "title": "Edit Distance",
+        "url": "https://leetcode.com/problems/edit-distance/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 416,
+        "title": "Partition Equal Subset Sum",
+        "url": "https://leetcode.com/problems/partition-equal-subset-sum/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 64,
+        "title": "Minimum Path Sum",
+        "url": "https://leetcode.com/problems/minimum-path-sum/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 62,
+        "title": "Unique Paths",
+        "url": "https://leetcode.com/problems/unique-paths/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 120,
+        "title": "Triangle",
+        "url": "https://leetcode.com/problems/triangle/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 221,
+        "title": "Maximal Square",
+        "url": "https://leetcode.com/problems/maximal-square/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 518,
+        "title": "Coin Change II",
+        "url": "https://leetcode.com/problems/coin-change-ii/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 213,
+        "title": "House Robber II",
+        "url": "https://leetcode.com/problems/house-robber-ii/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 115,
+        "title": "Distinct Subsequences",
+        "url": "https://leetcode.com/problems/distinct-subsequences/",
+        "difficulty": "Hard"
+      },
+      {
+        "id": 139,
+        "title": "Word Break",
+        "url": "https://leetcode.com/problems/word-break/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 494,
+        "title": "Target Sum",
+        "url": "https://leetcode.com/problems/target-sum/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 931,
+        "title": "Minimum Falling Path Sum",
+        "url": "https://leetcode.com/problems/minimum-falling-path-sum/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 714,
+        "title": "Best Time to Buy and Sell Stock with Transaction Fee",
+        "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 309,
+        "title": "Best Time to Buy and Sell Stock with Cooldown",
+        "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 1023,
+        "title": "Camelcase Matching",
+        "url": "https://leetcode.com/problems/camelcase-matching/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 1048,
+        "title": "Longest String Chain",
+        "url": "https://leetcode.com/problems/longest-string-chain/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 128,
+        "title": "Longest Consecutive Sequence",
+        "url": "https://leetcode.com/problems/longest-consecutive-sequence/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 363,
+        "title": "Max Sum of Rectangle No Larger Than K",
+        "url": "https://leetcode.com/problems/max-sum-of-rectangle-no-larger-than-k/",
+        "difficulty": "Hard"
+      },
+      {
+        "id": 688,
+        "title": "Knight Probability in Chessboard",
+        "url": "https://leetcode.com/problems/knight-probability-in-chessboard/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 91,
+        "title": "Decode Ways",
+        "url": "https://leetcode.com/problems/decode-ways/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 303,
+        "title": "Range Sum Query - Immutable",
+        "url": "https://leetcode.com/problems/range-sum-query-immutable/",
+        "difficulty": "Easy"
+      },
+      {
+        "id": 97,
+        "title": "Interleaving String",
+        "url": "https://leetcode.com/problems/interleaving-string/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 53,
+        "title": "Maximum Subarray",
+        "url": "https://leetcode.com/problems/maximum-subarray/",
+        "difficulty": "Medium"
+      },
+      {
+        "id": 152,
+        "title": "Maximum Product Subarray",
+        "url": "https://leetcode.com/problems/maximum-product-subarray/",
+        "difficulty": "Medium"
+      }
+    ]
+  }
+];
+
 export const TOTAL_ROADMAP = 150;
 export const TOTAL_TOPICS = 143;
+export const TOTAL_DP_LEARN = 29;

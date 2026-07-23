@@ -1,0 +1,114 @@
+import json
+
+d = json.load(open('lc_all.json'))
+m = {}
+for p in d['stat_status_pairs']:
+    s = p['stat']
+    fid = s.get('frontend_question_id') or s.get('question_id')
+    m[fid] = {'title': s['question__title'], 'slug': s['question__title_slug'], 'diff': p['difficulty']['level']}
+
+DIFF = {1: 'Easy', 2: 'Medium', 3: 'Hard'}
+
+# 30-day roadmap: (week_title, [(day_label, [numbers...]), ...])
+weeks = [
+ ("Week 1 — Arrays & Hashing", [
+   ("Day 1", [217,242,1,49,128]),
+   ("Day 2", [26,27,80,88,189]),
+   ("Day 3", [53,121,122,55,45]),
+   ("Day 4", [238,169,229,41,268]),
+   ("Day 5", [560,525,974,523,930]),
+ ]),
+ ("Week 2 — Two Pointers + Sliding Window", [
+   ("Day 6", [125,344,167,11,42]),
+   ("Day 7", [15,18,16,75,283]),
+   ("Day 8", [3,424,567,438,76]),
+   ("Day 9", [209,713,904,1004,1493]),
+   ("Day 10", [239,2958,992,1248,930]),
+ ]),
+ ("Week 3 — Binary Search", [
+   ("Day 11", [704,35,69,278,374]),
+   ("Day 12", [33,81,153,154,162]),
+   ("Day 13", [34,540,875,1011,410]),
+   ("Day 14", [4,74,240,378,668]),
+   ("Day 15", [981,729,875,1482,2187]),
+ ]),
+ ("Week 4 — Strings + Recursion + Backtracking", [
+   ("Day 16", [20,14,28,58,151]),
+   ("Day 17", [5,647,131,680,1657]),
+   ("Day 18", [509,70,198,213,746]),
+   ("Day 19", [46,47,78,90,77]),
+   ("Day 20", [39,40,216,17,22]),
+ ]),
+ ("Week 5 — Linked List", [
+   ("Day 21", [206,21,83,141,160]),
+   ("Day 22", [19,24,61,92,234]),
+   ("Day 23", [2,445,25,143,138]),
+   ("Day 24", [142,148,23,86,82]),
+   ("Day 25", [146,460,432,147,328]),
+ ]),
+ ("Week 6 — Stack + Queue", [
+   ("Day 26", [20,155,225,232,496]),
+   ("Day 27", [503,739,84,85,402]),
+   ("Day 28", [71,150,394,224,227]),
+   ("Day 29", [239,933,641,622,901]),
+   ("Day 30", [42,84,85,739,907]),
+ ]),
+]
+
+# Continue-after topics: (topic, [numbers...])
+topics = [
+ ("Trees", [94,144,145,102,103,104,111,100,101,226,543,110,112,113,437,236,235,98,230,173,199,257,297,105,106,114,124,662,987]),
+ ("Heaps", [215,347,973,692,295,703,1046,506,378,767]),
+ ("Greedy", [455,435,452,763,134,55,45,135,406,646]),
+ ("Graphs", [200,695,733,994,542,130,417,207,210,785,886,127,133,684,547,1584,743,787,1631,1971]),
+ ("Dynamic Programming", [70,198,213,322,518,300,1143,72,115,139,416,494,64,62,63,120,931,221,714,309]),
+ ("Tries", [208,211,212,648,720,421,677,1268]),
+ ("Bit Manipulation", [136,191,338,190,268,137,260,1318]),
+ ("Math", [50,43,172,204,7,9,66,67,69,202]),
+ ("Segment Tree / Fenwick Tree", [307,308,315,327,493,1649]),
+ ("Union Find (DSU)", [547,684,721,990,1319,1579]),
+ ("Advanced", [146,460,295,432,25,23,297,124,84,85,239,218,76,410,1631,778]),
+]
+
+missing = []
+def q(n):
+    info = m.get(n)
+    if not info:
+        missing.append(n)
+        return {'id': n, 'title': f'Problem {n}', 'url': f'https://leetcode.com/problemset/', 'difficulty': 'Unknown'}
+    return {'id': n, 'title': info['title'],
+            'url': f"https://leetcode.com/problems/{info['slug']}/",
+            'difficulty': DIFF.get(info['diff'], 'Unknown')}
+
+roadmap = []
+for wt, days in weeks:
+    dobj = []
+    for dl, nums in days:
+        dobj.append({'label': dl, 'questions': [q(n) for n in nums]})
+    roadmap.append({'week': wt, 'days': dobj})
+
+tobj = []
+for tt, nums in topics:
+    tobj.append({'topic': tt, 'questions': [q(n) for n in nums]})
+
+out = {'roadmap': roadmap, 'topics': tobj}
+
+ts = "// AUTO-GENERATED from LeetCode problem API. Do not edit by hand.\n\n"
+ts += "export type Question = { id: number; title: string; url: string; difficulty: string };\n"
+ts += "export type Day = { label: string; questions: Question[] };\n"
+ts += "export type Week = { week: string; days: Day[] };\n"
+ts += "export type Topic = { topic: string; questions: Question[] };\n\n"
+ts += "export const roadmap: Week[] = " + json.dumps(roadmap, indent=2) + ";\n\n"
+ts += "export const topics: Topic[] = " + json.dumps(tobj, indent=2) + ";\n\n"
+# helper counts
+total_road = sum(len(dd['questions']) for w in roadmap for dd in w['days'])
+total_topic = sum(len(t['questions']) for t in tobj)
+ts += f"export const TOTAL_ROADMAP = {total_road};\n"
+ts += f"export const TOTAL_TOPICS = {total_topic};\n"
+
+import os
+os.makedirs('data', exist_ok=True)
+open('data/questions.ts','w').write(ts)
+print("Missing (no mapping):", sorted(set(missing)))
+print("Roadmap questions:", total_road, "| Topic questions:", total_topic)
+print("Wrote data/questions.ts")
